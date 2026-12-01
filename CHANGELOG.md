@@ -18,6 +18,14 @@ Reserved for changes planned after `0.1.3`.
 
 <!-- Add future fixes here. -->
 
+## 0.1.4 - 2026-12-01
+
+### Fixed
+
+- Updater errors are now visible instead of being silently ignored.
+- Added a manual update check button and delayed the startup check until the application is ready.
+- Prevented duplicate update checks while an update request is in progress.
+
 ## 0.1.3 - 2026-12-01
 
 ### Added

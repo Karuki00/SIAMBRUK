@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import packageInfo from "../package.json";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { RouterLink, RouterView, useRoute } from "vue-router";
-import { BarChart3, Boxes, ChevronRight, ClipboardList, History, LayoutDashboard, Package, Settings, ShoppingCart, Sparkles, Store, Warehouse, Map } from "lucide-vue-next";
+import { BarChart3, Boxes, ChevronRight, ClipboardList, History, LayoutDashboard, Map, Package, RefreshCw, Settings, ShoppingCart, Sparkles, Store, Warehouse } from "lucide-vue-next";
 
 const route = useRoute();
 const navigation = [
@@ -20,21 +20,43 @@ const navigation = [
 ];
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? "Dashboard");
 const appVersion = `v${packageInfo.version}`;
+const checkingForUpdates = ref(false);
+const updateStatus = ref("");
+const updateError = ref("");
 
-onMounted(async () => {
+async function checkForUpdates(showNoUpdate = true) {
+  if (checkingForUpdates.value) return;
+  checkingForUpdates.value = true;
+  updateError.value = "";
+  updateStatus.value = "Memeriksa pembaruan...";
   try {
     const update = await check();
-    if (!update) return;
+    if (!update) {
+      updateStatus.value = showNoUpdate ? "SIAMBRUK sudah versi terbaru." : "";
+      return;
+    }
     const confirmed = window.confirm(`Versi SIAMBRUK ${update.version} tersedia. Instal sekarang?`);
     if (!confirmed) {
       await update.close();
+      updateStatus.value = "Pembaruan ditunda.";
       return;
     }
+    updateStatus.value = `Mengunduh SIAMBRUK ${update.version}...`;
     await update.downloadAndInstall();
+    updateStatus.value = "Pembaruan selesai. Membuka ulang aplikasi...";
     await relaunch();
-  } catch {
-    // Update checks are best-effort; the application remains usable offline.
+  } catch (error) {
+    updateStatus.value = "";
+    updateError.value = `Pembaruan gagal: ${String(error)}`;
+    console.error("SIAMBRUK updater failed", error);
+  } finally {
+    checkingForUpdates.value = false;
   }
+}
+
+let updateTimer: ReturnType<typeof setTimeout> | undefined;
+onMounted(() => {
+  updateTimer = setTimeout(() => checkForUpdates(false), 1200);
 });
 
 let tableObserver: MutationObserver | undefined;
@@ -63,7 +85,10 @@ onMounted(() => {
   tableObserver = new MutationObserver(fillTableSlots);
   tableObserver.observe(document.body, { childList: true, subtree: true });
 });
-onUnmounted(() => tableObserver?.disconnect());
+onUnmounted(() => {
+  tableObserver?.disconnect();
+  if (updateTimer) clearTimeout(updateTimer);
+});
 </script>
 
 <template>
@@ -86,7 +111,8 @@ onUnmounted(() => tableObserver?.disconnect());
       </div>
     </aside>
     <main class="main-content">
-      <header class="topbar"><div><p class="eyebrow">Ruang kerja inventori</p><h1>{{ pageTitle }}</h1></div><div class="topbar-meta"><span class="status-dot"></span><span>Mode lokal</span><span class="topbar-divider" aria-hidden="true"></span><span class="topbar-version">{{ appVersion }}</span></div></header>
+      <header class="topbar"><div><p class="eyebrow">Ruang kerja inventori</p><h1>{{ pageTitle }}</h1></div><div class="topbar-meta"><span class="status-dot"></span><span>Mode lokal</span><span class="topbar-divider" aria-hidden="true"></span><span class="topbar-version">{{ appVersion }}</span><button class="update-button" type="button" :disabled="checkingForUpdates" :title="updateError || updateStatus || 'Periksa pembaruan'" @click="checkForUpdates()"><RefreshCw :size="14" :class="{ 'spin-icon': checkingForUpdates }" /> <span>{{ checkingForUpdates ? "Memeriksa..." : "Cek update" }}</span></button></div></header>
+      <p v-if="updateStatus || updateError" class="update-notice" :class="{ 'update-notice-error': updateError }">{{ updateError || updateStatus }}</p>
       <div class="page-content"><RouterView /></div>
     </main>
   </div>
