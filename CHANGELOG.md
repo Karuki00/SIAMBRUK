@@ -4,7 +4,7 @@ All notable project changes are recorded here.
 
 ## Unreleased
 
-Reserved for changes planned after `0.1.2`.
+Reserved for changes planned after `0.1.3`.
 
 ### Added
 
@@ -17,6 +17,16 @@ Reserved for changes planned after `0.1.2`.
 ### Fixed
 
 <!-- Add future fixes here. -->
+
+## 0.1.3 - 2026-12-01
+
+### Added
+
+- Dashboard kini menampilkan lima pergerakan inventori terbaru dari database.
+
+### Changed
+
+- Pergerakan inventori menampilkan jenis transaksi, waktu, perubahan jumlah, dan saldo stok.
 
 ## 0.1.2 - 2026-11-26
 

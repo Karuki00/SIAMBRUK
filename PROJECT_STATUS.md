@@ -1,11 +1,12 @@
 # Project Status
 
 **Date:** 2026-11-26  
-**Release target:** v0.1.2  
+**Release target:** v0.1.3
 **Phase:** Complete — MASTER_PROJECT requirements implemented and verified
 
 ## Latest Fix
 
+- Dashboard now displays the five latest inventory movements from the database.
 - Fixed navigation between Pembelian and Penjualan: the shared transaction view now recomputes its mode and clears stale form/result state on route changes.
 - Verified and fixed the complete purchase/sales flow: records persist in SQLite, transaction history reloads into the control panel, and reports calculate the selected date range.
 - Tightened transaction history and SMART period-control layouts; persisted history no longer shows its empty-state placeholder message.
