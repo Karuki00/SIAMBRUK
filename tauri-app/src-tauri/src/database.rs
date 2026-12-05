@@ -307,11 +307,10 @@ impl Database {
             .connection
             .lock()
             .map_err(|_| "Database lock was poisoned".to_string())?;
-        let count = |table: &str| -> Result<i64, String> {
-            let sql = format!("SELECT COUNT(*) FROM {table}");
+        let count = |label: &str, sql: &str| -> Result<i64, String> {
             connection
-                .query_row(&sql, [], |row| row.get(0))
-                .map_err(|error| format!("Unable to read {table} count: {error}"))
+                .query_row(sql, [], |row| row.get(0))
+                .map_err(|error| format!("Unable to read {label} count: {error}"))
         };
         let schema_version = connection
             .query_row(
@@ -323,9 +322,17 @@ impl Database {
         Ok(DatabaseStatus {
             ready: true,
             schema_version,
-            product_count: count("products")?,
-            variant_count: count("product_variants")?,
-            category_count: count("categories")?,
+            product_count: count(
+                "products",
+                "SELECT COUNT(*) FROM products WHERE is_active = 1",
+            )?,
+            variant_count: count(
+                "product_variants",
+                "SELECT COUNT(*) FROM product_variants v
+                 JOIN products p ON p.id = v.product_id
+                 WHERE v.is_active = 1 AND p.is_active = 1",
+            )?,
+            category_count: count("categories", "SELECT COUNT(*) FROM categories")?,
             path: self.path.display().to_string(),
         })
     }
